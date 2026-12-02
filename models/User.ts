@@ -1,12 +1,23 @@
 // ------------------------------------------------------------
-// models/User.js
+// models/User.ts
 // A "model" describes what a User looks like in the database.
 // Mongoose will create a collection called "users" in MongoDB.
 // ------------------------------------------------------------
 
-const mongoose = require("mongoose");
+import mongoose, { Schema } from "mongoose";
 
-const userSchema = new mongoose.Schema(
+// 1. A TypeScript interface: the shape of a user in our code
+export interface IUser {
+  name: string;
+  email: string;
+  password: string; // this is the HASH, never the real password
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// 2. A Mongoose schema: the rules for a user in the database
+//    <IUser> links the two, so TypeScript knows what fields a user has
+const userSchema = new Schema<IUser>(
   {
     name: {
       type: String,
@@ -24,7 +35,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       // NOTE: we never save the real password.
-      // We save a "hash" (scrambled version) made by bcrypt.
+      // We save a "hash" (scrambled version) made by Bun.password.
     },
   },
   {
@@ -32,4 +43,7 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model("User", userSchema);
+// 3. The model: what we use to find, create and update users
+const User = mongoose.model<IUser>("User", userSchema);
+
+export default User;
