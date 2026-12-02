@@ -1,0 +1,28 @@
+# ------------------------------------------------------------
+# deploy/vv-login.service
+# systemd service: keeps VV Login running on the server,
+# starts it on boot, and restarts it if it crashes.
+#
+# Install on the server with:
+#   sudo cp ~/vv-login/deploy/vv-login.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now vv-login
+# ------------------------------------------------------------
+
+[Unit]
+Description=VV Login (Bun + Express)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+# Bun reads the .env file from this folder
+WorkingDirectory=/home/ubuntu/vv-login
+ExecStart=/home/ubuntu/.bun/bin/bun server.ts
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

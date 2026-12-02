@@ -10,6 +10,8 @@ A simple example project for students. You will build a web page where a user ca
 
 > 👩‍💻 **Want to write the code yourself?** Follow **[CODING_GUIDE.md](CODING_GUIDE.md)**. It builds the whole project file by file, with explanations and a checkpoint after each part.
 
+> ☁️ **Want to put it on the internet?** Follow **[AWS_DEPLOYMENT_GUIDE.md](AWS_DEPLOYMENT_GUIDE.md)**. It deploys to AWS EC2 with free tools, step by step, including a free domain, HTTPS and clean-up. The ready-made server config files are in the [`deploy/`](deploy) folder.
+
 > 🟦 **What is TypeScript?** TypeScript is JavaScript with **types**. You write what kind of value something is (`name: string`, `age: number`), and your editor warns you about mistakes *before* you run the code, such as a typo in a field name or a missing value.
 
 > 🥟 **What is Bun?** Bun is a fast JavaScript runtime (like Node.js) that also installs packages (like npm). It **runs TypeScript files directly**, with no extra compile step. It also has handy features built in, such as reading `.env` files and hashing passwords, so we need fewer packages.
@@ -34,6 +36,10 @@ vv-login/
 │   ├── index.html     ← Login + Signup page
 │   ├── dashboard.html ← Page shown after login
 │   └── style.css      ← Styling
+├── deploy/            ← Server config files for AWS (see AWS_DEPLOYMENT_GUIDE.md)
+│   ├── vv-login.service      ← Keeps the app running (systemd)
+│   ├── nginx-vv-login.conf   ← Web server / reverse proxy (Nginx)
+│   └── update.sh             ← Deploys the latest code from GitHub
 ├── .env.example       ← Template for your secret settings
 ├── .gitignore         ← Keeps node_modules and .env out of Git
 ├── bun.lock           ← Exact package versions (created by bun install)
