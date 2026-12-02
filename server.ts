@@ -62,7 +62,7 @@ app.use("/api", authRoutes);
 const mongoUri = process.env.MONGODB_URI;
 
 if (!mongoUri) {
-  console.error("❌ MONGODB_URI is missing. Did you create the .env file? (see README step 4)");
+  console.error("❌ MONGODB_URI is missing. Did you create the .env file? (see README Step 5)");
   process.exit(1);
 }
 

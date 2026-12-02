@@ -41,6 +41,38 @@ vv-login/
 
 ---
 
+## 🖥️ Local server setup (run it on your PC)
+
+You will run the VV Login server **on your own computer**. Your PC is the server, and you open the app in your browser at `http://localhost:3000`. The data is stored online in MongoDB Atlas.
+
+```
+  Your PC                                            Internet
+ ┌──────────────────────────────────────────┐      ┌──────────────────┐
+ │  Browser  ──▶  http://localhost:3000      │      │                  │
+ │                    │                      │      │  MongoDB Atlas   │
+ │                    ▼                      │      │  (your database) │
+ │  Terminal: bun start  (VV Login server) ──┼─────▶│                  │
+ └──────────────────────────────────────────┘      └──────────────────┘
+```
+
+### Setup checklist
+
+Follow the steps below in order. Tick them off as you go:
+
+| ✔ | Step | What you do | Time |
+|---|------|-------------|------|
+| ☐ | [Step 1](#-step-1--install-the-tools) | Install **Bun** and **VS Code** | 5 min |
+| ☐ | [Step 2](#️-step-2--create-a-free-mongodb-atlas-database) | Create a free **MongoDB Atlas** database and user | 10 min |
+| ☐ | [Step 3](#-step-3--get-the-project-onto-your-pc) | Get the **vv-login** folder onto your PC | 2 min |
+| ☐ | [Step 4](#-step-4--install-the-projects-packages) | Run `bun install` | 1 min |
+| ☐ | [Step 5](#-step-5--add-your-connection-string-env-file) | Create the **`.env`** file with your connection string | 3 min |
+| ☐ | [Step 6](#️-step-6--start-the-server) | Run `bun start` and open **http://localhost:3000** | 1 min |
+| ☐ | [Step 7](#-step-7--try-it-out) | Sign up, log in and check your data in Atlas | 3 min |
+
+> ⏱️ **First time:** about 25 minutes. **Every time after that:** just open the folder in VS Code and run `bun start` (Step 6).
+
+---
+
 ## ✅ Step 1 — Install the tools
 
 | Tool | Why | Get it |
@@ -91,11 +123,46 @@ It should print a version number (for example `1.2.0` or newer).
      mongodb+srv://student:<db_password>@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
      ```
 
+### 🔐 Forgot your database password?
+
+The database password is **not** your Atlas website login password. It belongs to the **database user** you created in step 3 above. Atlas never shows it again, so if you lost it, set a new one:
+
+1. Go to **https://cloud.mongodb.com** and log in.
+2. Left menu → **Security** → **Database Access**.
+3. Find your user (e.g. `student`) → click **Edit** → **Edit Password**.
+4. Click **Autogenerate Secure Password** → **Copy** (or type your own; letters and numbers only).
+5. Click **Update User** and wait about 30 seconds.
+6. Put the new password in your `.env` file (Step 5).
+
+> No database user yet? On the same page click **Add New Database User** → **Password** → enter a username and password → role **Read and write to any database** → **Add User**.
+
 ---
 
-## 📦 Step 3 — Install the project's packages
+## 📂 Step 3 — Get the project onto your PC
 
-Open the `vv-login` folder in VS Code, open the terminal (**View → Terminal**) and run:
+Get the `vv-login` folder in **one** of these ways:
+
+- **From a ZIP file** (shared by your teacher): unzip it somewhere easy to find, like `Documents/vv-login`.
+- **From Git** (if the project is in a Git repository):
+  ```bash
+  git clone <repository-url> vv-login
+  ```
+
+Then open it in VS Code:
+
+1. **File → Open Folder…** → choose the `vv-login` folder.
+2. Open the terminal inside VS Code: **View → Terminal** (or press <kbd>Ctrl</kbd> + <kbd>`</kbd>).
+3. Check you're in the right folder. You should see `package.json` when you list the files:
+   - macOS / Linux: `ls`
+   - Windows: `dir`
+
+> 💡 If the folder you received has a `node_modules` folder inside, you can delete it. `bun install` creates a fresh one in the next step.
+
+---
+
+## 📦 Step 4 — Install the project's packages
+
+In the VS Code terminal (inside the `vv-login` folder), run:
 
 ```bash
 bun install
@@ -129,7 +196,7 @@ And these come **built into Bun**, so there's nothing extra to install:
 
 ---
 
-## 🔑 Step 4 — Add your connection string (`.env` file)
+## 🔑 Step 5 — Add your connection string (`.env` file)
 
 1. Make a copy of `.env.example` and name it **`.env`** (exactly that, with the dot).
 2. Paste your Atlas connection string into `MONGODB_URI`:
@@ -141,11 +208,15 @@ MONGODB_URI=mongodb+srv://student:MyPass123@cluster0.abcde.mongodb.net/vvlogin?r
 PORT=3000
 ```
 
+> 💡 **Creating the file:** in VS Code, right-click `.env.example` → **Copy**, then right-click the empty space → **Paste**, then right-click the copy → **Rename** → type `.env`. Windows File Explorer can hide the extension and save it as `.env.txt` by mistake, so it's easiest to do this in VS Code.
+
 > ⚠️ **Never share or upload your `.env` file.** It contains your password. `.gitignore` already keeps it out of Git.
 
 ---
 
-## ▶️ Step 5 — Run the app
+## ▶️ Step 6 — Start the server
+
+In the VS Code terminal, run:
 
 ```bash
 bun start
@@ -158,9 +229,45 @@ You should see:
 🚀 VV Login is running at http://localhost:3000
 ```
 
-Open **http://localhost:3000** in your browser.
+🎉 **Your local server is running!** Open **http://localhost:3000** in your browser.
 
-> 💡 Use `bun dev` instead to auto-restart the server every time you save a file. If you only change files in `client/`, just refresh the browser page. The server rebuilds them on every request.
+> ⚠️ **Keep the terminal open.** The server only runs while this terminal is open. If you close it, the website stops working.
+
+### Stop the server
+
+Click inside the terminal and press <kbd>Ctrl</kbd> + <kbd>C</kbd> (on Mac too, not Cmd). You'll get your terminal prompt back.
+
+### Start it again next time
+
+1. Open the `vv-login` folder in VS Code.
+2. **View → Terminal**.
+3. Run `bun start`.
+
+You don't need to run `bun install` or create `.env` again. Those were one-time steps.
+
+### Everyday commands
+
+| Command | What it does |
+|---------|--------------|
+| `bun start` | Start the server |
+| `bun dev` | Start the server, and **restart it automatically** every time you save a server file |
+| `bun run typecheck` | Check the code for TypeScript mistakes |
+| <kbd>Ctrl</kbd> + <kbd>C</kbd> | Stop the server |
+
+> 💡 If you only change files in `client/`, you don't need to restart. Just refresh the browser page, because the server rebuilds them on every request.
+
+### Open it from your phone (optional)
+
+Your phone or another laptop can open the app too, if it's on the **same Wi-Fi** as your PC:
+
+1. Find your PC's local IP address:
+   - **Windows:** run `ipconfig` and look for **IPv4 Address** (e.g. `192.168.1.25`)
+   - **macOS:** run `ipconfig getifaddr en0`
+   - **Linux:** run `hostname -I`
+2. On the phone, open `http://192.168.1.25:3000` (use your own IP).
+3. On Windows, if a **firewall** popup asks about Bun, click **Allow** (Private networks).
+
+> 💡 This only works on the same network. To put the app on the internet for anyone to use, you would need to deploy it to a hosting service. That's a good next project!
 
 ### Check your types
 
@@ -176,7 +283,7 @@ No output means no mistakes. 🎉 VS Code also shows the same errors as red squi
 
 ---
 
-## 🧪 Step 6 — Try it out
+## 🧪 Step 7 — Try it out
 
 1. Click **Sign Up**, enter a name, email and password → **Create Account**
 2. You'll be switched to **Login** — log in with the same email and password
@@ -184,6 +291,19 @@ No output means no mistakes. 🎉 VS Code also shows the same errors as red squi
 
 **See your data in Atlas:** Atlas → **Database** → **Browse Collections** → `vvlogin` → `users`.
 You'll see your user, and the password will look like `$argon2id$v=19$m=65536...` — that's the **hash**, not the real password. 🔒
+
+✅ **Setup complete!** Your local server is working and saving data to MongoDB Atlas.
+
+---
+
+## 🏫 Tips for classrooms and labs
+
+- **One Atlas cluster for the whole class?** That works. Give each student their own database name in the connection string so their users don't mix:
+  `...mongodb.net/vvlogin_ravi?retryWrites=true...`, `...mongodb.net/vvlogin_asha?...`
+- **College Wi-Fi blocks MongoDB?** You'll see `timed out` or `ECONNREFUSED`. Try a mobile hotspot, or ask the lab admin to allow outgoing port **27017**.
+- **Lab PCs without admin rights?** The Bun installer installs into your user folder, so it usually doesn't need admin rights.
+- **Two projects on port 3000?** Change `PORT=3001` in `.env` and open `http://localhost:3001`.
+- **Never share `.env`** in chat groups or upload it to GitHub. It contains the database password.
 
 ---
 
@@ -251,12 +371,14 @@ You'll see your user, and the password will look like `$argon2id$v=19$m=65536...
 | Red squiggles in VS Code but the app runs fine | That's a type error. Bun doesn't check types, but you should still fix it. Run `bun run typecheck` to see the full message. |
 | VS Code says `Cannot find name 'Bun'` | Run `bun install` so `@types/bun` is installed, then reload VS Code (**Cmd/Ctrl+Shift+P → Reload Window**). |
 | Page works but buttons do nothing | The browser code failed to build. Look at the server terminal for the error, and check the browser console (**F12 → Console**). |
-| `bad auth : authentication failed` | Wrong username/password in the connection string. Reset the user's password in Atlas → **Database Access**. |
+| `bad auth : authentication failed` | Wrong username/password in the connection string. Reset the password (see [Forgot your database password?](#-forgot-your-database-password)). |
 | `Could not connect ... timed out` / `ECONNREFUSED` | Your IP isn't allowed. Atlas → **Network Access** → add `0.0.0.0/0`. Some college/office Wi-Fi blocks MongoDB — try a mobile hotspot. |
 | Password contains `@`, `#`, `/` etc. | These break the URL. Use a password with only letters and numbers, or URL-encode it (`@` → `%40`). |
 | `Cannot find module 'express'` | Run `bun install` inside the `vv-login` folder. |
 | `EADDRINUSE: port 3000` | Something else uses port 3000. Change `PORT=3001` in `.env`. |
-| Page says "Cannot reach the server" | The server isn't running — run `bun start` again. |
+| Page says "Cannot reach the server" / browser shows "This site can't be reached" | The server isn't running. Did you close the terminal or press Ctrl + C? Run `bun start` again. |
+| Phone can't open `http://<your-IP>:3000` | Check the phone is on the same Wi-Fi, you used the right IP, and the firewall allows Bun. Some college Wi-Fi blocks device-to-device connections. |
+| `package.json not found` / `Script not found "start"` | Your terminal is in the wrong folder. Open the `vv-login` folder itself in VS Code (Step 3). |
 
 ---
 
