@@ -8,6 +8,8 @@ A simple example project for students. You will build a web page where a user ca
 
 **What you'll use:** HTML, CSS, **TypeScript**, **Bun**, **Express**, **MongoDB Atlas**, **Mongoose**
 
+> 👩‍💻 **Want to write the code yourself?** Follow **[CODING_GUIDE.md](CODING_GUIDE.md)**. It builds the whole project file by file, with explanations and a checkpoint after each part.
+
 > 🟦 **What is TypeScript?** TypeScript is JavaScript with **types**. You write what kind of value something is (`name: string`, `age: number`), and your editor warns you about mistakes *before* you run the code, such as a typo in a field name or a missing value.
 
 > 🥟 **What is Bun?** Bun is a fast JavaScript runtime (like Node.js) that also installs packages (like npm). It **runs TypeScript files directly**, with no extra compile step. It also has handy features built in, such as reading `.env` files and hashing passwords, so we need fewer packages.
