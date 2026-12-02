@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VV Login - Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Dashboard</h1>
+    <p class="welcome">Hello, <strong id="userName"></strong> 👋</p>
+    <p>You are logged in as <span id="userEmail"></span></p>
+    <button id="logoutBtn" class="btn">Logout</button>
+  </div>
+
+  <script>
+    // Read the user we saved in script.js after login
+    const user = JSON.parse(localStorage.getItem("vvUser"));
+
+    // If nobody is logged in, go back to the login page
+    if (!user) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("userName").textContent = user.name;
+      document.getElementById("userEmail").textContent = user.email;
+    }
+
+    // Logout = forget the user and go back to login page
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("vvUser");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

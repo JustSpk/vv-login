@@ -1,0 +1,17 @@
+{
+  "name": "vv-login",
+  "version": "1.0.0",
+  "description": "VV Login - a simple Login & Signup example using Node.js, Express and MongoDB Atlas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.1"
+  }
+}
