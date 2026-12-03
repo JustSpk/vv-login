@@ -280,7 +280,7 @@ Fill in the form:
 |---------|----------------|-----|
 | **Name** | `vv-login-server` | So you can recognise it |
 | **Application and OS Images (AMI)** | **Ubuntu** → **Ubuntu Server 26.04 LTS** (or 24.04 LTS), **64-bit (x86)**, marked **Free tier eligible** | Popular, well-documented Linux |
-| **Instance type** | **`t3.micro`** (2 vCPU, 1 GiB RAM), marked **Free tier eligible** | Enough for a small app |
+| **Instance type** | **`t3.micro`** (2 vCPU, 1 GiB RAM), marked **Free tier eligible** | Plenty: VV Login uses about 100 MB and Nginx about 60 MB |
 | **Key pair (login)** | **Create new key pair** → name `vv-login-key` → type **RSA** → format **`.pem`** → **Create key pair** | Your SSH "password file" |
 | **Network settings** | Click **Edit**, see below | Firewall rules |
 | **Configure storage** | **8–20 GiB**, **gp3** | The free tier includes up to 30 GB |
@@ -432,6 +432,8 @@ bun --version
 
 Bun is installed at **`/home/ubuntu/.bun/bin/bun`**. We'll need that path in Part 10.
 
+> 💡 The installer adds `bun` to your PATH through `~/.bashrc`, which only runs in **interactive** terminals like your SSH session. systemd and automated scripts (Part 13) don't read it, so they always use the **full path** `/home/ubuntu/.bun/bin/bun`.
+
 ### 8.4 Check Nginx is running
 
 ```bash
@@ -439,6 +441,11 @@ systemctl status nginx --no-pager
 ```
 
 You should see **`active (running)`** in green.
+
+> If it says `inactive (dead)` instead, start it and turn on start-at-boot:
+> ```bash
+> sudo systemctl enable --now nginx
+> ```
 
 ✅ **Checkpoint:** open **`http://YOUR_SERVER_IP`** in your laptop's browser. You should see **"Welcome to nginx!"** 🎉
 That page proves the server, the firewall (port 80) and the Elastic IP all work.
@@ -850,7 +857,7 @@ fi
 | Line | Meaning |
 |------|---------|
 | `set -euo pipefail` | Stop immediately if any command fails, instead of carrying on broken |
-| `git pull --ff-only` | Download new commits. It refuses if the server copy was edited by hand, to protect you from accidental merges. |
+| `git pull --ff-only` | Download new commits. If files were edited by hand on the server, it **stops** instead of mixing changes, and because of `set -e` the app is **not** restarted, so the site keeps running the old version. |
 | `bun install ...` | Install any new packages |
 | `systemctl restart` | Restart the app with the new code |
 | `systemctl is-active` | Check it actually started, and show the logs if not |
@@ -948,7 +955,8 @@ Commit and push it. Then open **GitHub → Actions** to watch it run. ✅ Green 
 | `status=203/EXEC` in `systemctl status` | systemd can't find `bun` | Check the path: `ls /home/ubuntu/.bun/bin/bun`. It must match `ExecStart`. |
 | `MONGODB_URI is missing` in logs | `.env` missing or in the wrong folder | It must be `/home/ubuntu/vv-login/.env` |
 | `Could not connect to MongoDB ... timed out` in logs | Atlas is blocking the server | Add `YOUR_SERVER_IP/32` in Atlas **Network Access** |
-| `git pull` says *Not possible to fast-forward* | Files were edited on the server | `git status` to see them; `git checkout -- .` throws away server-side edits |
+| `update.sh` stops with *Your local changes to the following files would be overwritten by merge* | Files were edited directly on the server. The site keeps running the old version, so nothing is broken. | `git status` to see them, `git checkout -- .` to throw away the server-side edits, then run `update.sh` again |
+| `update.sh` stops with *Not possible to fast-forward* | Someone made a **commit** on the server | `git reset --hard origin/main` (⚠️ deletes the server-only commits), then run `update.sh` again |
 | Works on `http://IP` but not on the domain | DNS not updated, or `server_name` mismatch | Check DuckDNS and the Nginx `server_name` |
 | SSH `Connection timed out` | Your IP changed | Update the SSH rule to **My IP** |
 | Server very slow / app killed | Out of memory (1 GB) | `free -h`. Restart the app, or add a swap file (see below). |

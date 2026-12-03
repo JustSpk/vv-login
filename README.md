@@ -390,11 +390,270 @@ You'll see your user, and the password will look like `$argon2id$v=19$m=65536...
 
 ---
 
+## ✏️ Adding a new signup field: "Dept" (Department)
+
+Let's add a **Dept** field (e.g. `CSE`, `ECE`, `MECH`) to the signup form, save it in MongoDB, and show it on the dashboard.
+
+One new field touches **7 files**, because the data travels through every layer of the app:
+
+```
+ index.html ──▶ login.ts ──▶ POST /api/signup ──▶ routes/auth.ts ──▶ models/User.ts ──▶ MongoDB
+ (input box)    (reads it)    (shared/types.ts)    (checks + saves)    (schema rules)
+                                                         │
+ dashboard.html ◀── dashboard.ts ◀── login reply ◀──────┘ (sends it back after login)
+```
+
+| # | File | What changes |
+|---|------|--------------|
+| 1 | `shared/types.ts` | Add `dept` to the data the browser sends (`SignupBody`) and receives (`PublicUser`) |
+| 2 | `models/User.ts` | Add `dept` to the interface **and** the schema |
+| 3 | `routes/auth.ts` | Read, check and save `dept`, and send it back in replies |
+| 4 | `public/index.html` | Add the **Dept** input box |
+| 5 | `client/login.ts` | Read the input and send it to the server |
+| 6 | `public/dashboard.html` | Add a place to show the Dept |
+| 7 | `client/dashboard.ts` | Show the Dept |
+
+> 💡 **Tip:** start `bun dev` before you begin, and run `bun run typecheck` after each step. TypeScript will point to the next file that needs changing.
+
+### Step 1: `shared/types.ts`
+
+Add `dept` to **two** interfaces:
+
+```ts
+// The user info we send to the browser (never includes the password!)
+export interface PublicUser {
+  id: string;
+  name: string;
+  email: string;
+  dept: string; // ← NEW
+}
+
+// What the browser sends to POST /api/signup
+export interface SignupBody {
+  name: string;
+  email: string;
+  dept: string; // ← NEW
+  password: string;
+}
+```
+
+- `SignupBody` = what the **browser sends** at signup
+- `PublicUser` = what the **server sends back**, so the dashboard can show it
+
+> Leave `LoginBody` alone. Login still only needs email + password.
+
+### Step 2: `models/User.ts`
+
+**2a.** Add `dept` to the `IUser` interface:
+
+```ts
+export interface IUser {
+  name: string;
+  email: string;
+  dept: string; // ← NEW
+  password: string; // this is the HASH, never the real password
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+**2b.** Add `dept` to the **schema**, between `email` and `password`:
+
+```ts
+    email: {
+      type: String,
+      required: true,
+      unique: true, // two users cannot have the same email
+      lowercase: true, // "Ravi@Mail.com" is saved as "ravi@mail.com"
+      trim: true,
+    },
+    dept: {            // ← NEW
+      type: String,
+      required: true,  // signup fails if dept is empty
+      trim: true,      // "  CSE " is saved as "CSE"
+      uppercase: true, // "cse" is saved as "CSE"
+    },
+    password: {
+```
+
+> ⚠️ **The most common mistake: forgetting the schema.** Mongoose **silently throws away** any field that isn't in the schema. If you only update the interface, everything *looks* fine, with no errors, but `dept` is **never saved**. Always update **both** 2a and 2b.
+
+### Step 3: `routes/auth.ts`
+
+There are **5 small changes** in this file.
+
+**3a. Signup: read `dept`** from the request:
+
+```ts
+      const { name, email, dept, password } = req.body;
+```
+
+**3b. Signup: check it's filled in:**
+
+```ts
+      if (!name || !email || !dept || !password) {
+        res.status(400).json({ message: "Please fill in all fields." });
+        return;
+      }
+```
+
+**3c. Signup: save it** (easy to forget!):
+
+```ts
+      const user = await User.create({ name, email, dept, password: hashedPassword });
+```
+
+**3d. Signup: send it back** in the success reply:
+
+```ts
+      res.status(201).json({
+        message: "Signup successful! You can now login.",
+        user: { id: user._id.toString(), name: user.name, email: user.email, dept: user.dept },
+      });
+```
+
+**3e. Login: send it back** in the login reply (scroll down to `// 4. Success!`):
+
+```ts
+      res.json({
+        message: `Welcome back, ${user.name}!`,
+        user: { id: user._id.toString(), name: user.name, email: user.email, dept: user.dept },
+      });
+```
+
+> 💡 Steps 3d and 3e are required. After Step 1, `PublicUser` has `dept`, so if you skip them, `bun run typecheck` reports *"Property 'dept' is missing"*.
+
+### Step 4: `public/index.html`
+
+Add the input to the **signup form**, between Email and Password:
+
+```html
+      <label>Email</label>
+      <input type="email" id="signupEmail" placeholder="you@example.com" required />
+
+      <label>Dept</label>
+      <input type="text" id="signupDept" placeholder="e.g. CSE" required />
+
+      <label>Password</label>
+```
+
+<details>
+<summary><b>Prefer a dropdown list instead of a text box? Click here</b></summary>
+
+A `<select>` stops typos like "CES" or "C.S.E":
+
+```html
+      <label>Dept</label>
+      <select id="signupDept" required>
+        <option value="">-- Select your department --</option>
+        <option value="CSE">CSE</option>
+        <option value="ECE">ECE</option>
+        <option value="EEE">EEE</option>
+        <option value="MECH">MECH</option>
+        <option value="CIVIL">CIVIL</option>
+      </select>
+```
+
+Add `select` to the input styles in `public/style.css` so it looks the same as the text boxes:
+
+```css
+input,
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+}
+```
+
+In Step 5, use `HTMLSelectElement` instead of `HTMLInputElement`:
+
+```ts
+    dept: getEl<HTMLSelectElement>("signupDept").value,
+```
+
+</details>
+
+### Step 5: `client/login.ts`
+
+In the **SIGNUP** section, read the new input and add it to the data sent to the server:
+
+```ts
+  const data: SignupBody = {
+    name: getEl<HTMLInputElement>("signupName").value,
+    email: getEl<HTMLInputElement>("signupEmail").value,
+    dept: getEl<HTMLInputElement>("signupDept").value, // ← NEW
+    password: getEl<HTMLInputElement>("signupPassword").value,
+  };
+```
+
+> ⚠️ The id `"signupDept"` must match the HTML **exactly**, including capital letters. If it doesn't, the browser console (**F12**) shows `Element #signupDept not found in the HTML`.
+
+### Step 6: `public/dashboard.html`
+
+Add a line under the email:
+
+```html
+    <p>You are logged in as <span id="userEmail"></span></p>
+    <p>Dept: <strong id="userDept"></strong></p>
+```
+
+### Step 7: `client/dashboard.ts`
+
+Inside the `else { ... }` block, show the dept:
+
+```ts
+} else {
+  document.getElementById("userName")!.textContent = user.name;
+  document.getElementById("userEmail")!.textContent = user.email;
+  document.getElementById("userDept")!.textContent = user.dept || "Not set"; // ← NEW
+  // The "!" tells TypeScript: "trust me, this element exists in the HTML"
+}
+```
+
+`|| "Not set"` shows "Not set" for **old users** who signed up before Dept existed (see below).
+
+### ✅ Test your changes
+
+1. **Type check:** this should print no errors.
+   ```bash
+   bun run typecheck
+   ```
+2. **Restart** the server if you're using `bun start`. `bun dev` restarts by itself.
+3. Open **http://localhost:3000** and **refresh** the page (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on Mac).
+4. Click **Sign Up**. You should see the new **Dept** box.
+5. Sign up with a **new** email and Dept `cse`.
+6. **Log in**. The dashboard should show **Dept: CSE** (uppercase, thanks to `uppercase: true`).
+7. **Check Atlas:** **Browse Collections → `vvlogin` → `users`**. The new user's document has `dept: "CSE"`.
+
+### ❗ Users who signed up before you added Dept
+
+Old user documents in MongoDB **don't have** a `dept` field. MongoDB doesn't add it automatically.
+
+- They can still **log in**, and their dashboard shows **"Dept: Not set"**.
+- To fix one: in Atlas **Browse Collections**, click ✏️ on the user's document and add a field `dept` with a value like `"CSE"`. Or delete old test users and sign up again.
+
+### 🆘 Troubleshooting Dept
+
+| Problem | Cause | Fix |
+|---------|-------|-----|
+| Dept box doesn't appear | Browser is showing the old page | Hard refresh (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). Check you edited the **signup** form in `index.html`. |
+| Signup button does nothing | `id` in HTML ≠ `id` in `login.ts` | Press **F12 → Console**. Make both say `signupDept`. |
+| "Please fill in all fields" even though Dept is filled in | `login.ts` isn't sending `dept` (Step 5) | Add the `dept:` line to `data` in `login.ts` |
+| Signup works but **no `dept` in Atlas** | Missing from the **schema** (Step 2b) or from `User.create()` (Step 3c) | Add it to both, restart, and sign up a **new** user |
+| Dashboard shows "Not set" for a **new** user | Not sent back in the **login** reply (Step 3e) | Add `dept: user.dept` to the login `res.json(...)`, then log out and log in again |
+| `Property 'dept' is missing in type ...` | A step was skipped | The error shows the file and line number. That's the next place to add `dept`. |
+
+> 🎯 **The pattern:** to add **any** field (phone, year, roll number…), follow the same 7 steps. **Types → Model (interface + schema) → Route → HTML → Browser code → Dashboard.**
+
+---
+
 ## 🚀 Challenges (try these next!)
 
 1. Add a **"Confirm password"** field to the signup form and check both match.
 2. Show the user's **signup date** (`createdAt`) on the dashboard.
-3. Add a **phone number** field to the User model and the form. *(Hint: add it to `IUser`, the schema, `SignupBody` and `PublicUser`, then let `bun run typecheck` tell you what else needs updating.)*
+3. Add a **phone number** field to the User model and the form. *(Hint: follow the same 7 steps as [Adding a new signup field: "Dept"](#️-adding-a-new-signup-field-dept-department).)*
 4. Use **JWT (JSON Web Tokens)** or **express-session** so the server — not just `localStorage` — knows who is logged in.
 5. Add a **"Show password"** 👁️ toggle button.
 
