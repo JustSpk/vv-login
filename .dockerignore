@@ -1,0 +1,10 @@
+# Never put secrets inside the image: MONGODB_URI is set in the Lambda console
+.env
+# Packages are installed fresh inside the image
+node_modules
+# Not needed to run the app
+.git
+*.md
+deploy
+Dockerfile
+.dockerignore

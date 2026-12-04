@@ -12,6 +12,8 @@ A simple example project for students. You will build a web page where a user ca
 
 > ☁️ **Want to put it on the internet?** Follow **[AWS_DEPLOYMENT_GUIDE.md](AWS_DEPLOYMENT_GUIDE.md)**. It deploys to AWS EC2 with free tools, step by step, including a free domain, HTTPS and clean-up. The ready-made server config files are in the [`deploy/`](deploy) folder.
 
+> ⚡ **Prefer serverless?** Follow **[AWS_LAMBDA_GUIDE.md](AWS_LAMBDA_GUIDE.md)** to run it on AWS Lambda instead, all from the browser with AWS CloudShell, using the [`Dockerfile`](Dockerfile) in this folder. (Note: an AWS *Builder ID* is not an AWS account; the guide explains the difference.)
+
 > 🟦 **What is TypeScript?** TypeScript is JavaScript with **types**. You write what kind of value something is (`name: string`, `age: number`), and your editor warns you about mistakes *before* you run the code, such as a typo in a field name or a missing value.
 
 > 🥟 **What is Bun?** Bun is a fast JavaScript runtime (like Node.js) that also installs packages (like npm). It **runs TypeScript files directly**, with no extra compile step. It also has handy features built in, such as reading `.env` files and hashing passwords, so we need fewer packages.
@@ -40,6 +42,8 @@ vv-login/
 │   ├── vv-login.service      ← Keeps the app running (systemd)
 │   ├── nginx-vv-login.conf   ← Web server / reverse proxy (Nginx)
 │   └── update.sh             ← Deploys the latest code from GitHub
+├── Dockerfile         ← Packages the app for AWS Lambda (see AWS_LAMBDA_GUIDE.md)
+├── .dockerignore      ← Keeps .env and node_modules out of the image
 ├── .env.example       ← Template for your secret settings
 ├── .gitignore         ← Keeps node_modules and .env out of Git
 ├── bun.lock           ← Exact package versions (created by bun install)
