@@ -16,4 +16,4 @@ USER bun
 
 EXPOSE 8000
 
-CMD ["bun", "index.js"]
+CMD ["bun", "index.ts"]
