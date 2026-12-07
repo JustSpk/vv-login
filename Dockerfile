@@ -14,6 +14,6 @@ COPY . .
 # Run as the unprivileged "bun" user that ships with the image
 USER bun
 
-EXPOSE 8000
+EXPOSE 3000
 
 CMD ["bun", "server.ts"]
