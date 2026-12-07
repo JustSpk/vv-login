@@ -62,10 +62,14 @@ EOF
 ```sudo docker --version```
 
 
+# Git Clone
+
+```git clone <Repository_url>```
 
 ```sudo docker build -t vvlogin .```
 
 ```sudo docker run -d -p 3000:3000  --env-file .env vvlogin```
+
 
 
 # Free Domain
